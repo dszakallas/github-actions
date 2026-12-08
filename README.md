@@ -7,6 +7,7 @@ A collection of reusable, production-ready GitHub Actions.
 | Action                                           | Description                                                |
 | ------------------------------------------------ | ---------------------------------------------------------- |
 | [`deploy-cloud-run-spa`](./deploy-cloud-run-spa) | Deploy pre-built SPA static assets to GCS using WIF.       |
+| [`autofix`](./autofix)                           | Commit and push autofixes to a PR branch.                  |
 
 ## Repository Structure
 
@@ -19,6 +20,10 @@ Each action is maintained in its own top-level directory containing an `action.y
 │       └── ci.yml               # Actionlint CI verification
 ├── deploy-cloud-run-spa/
 │   ├── action.yml               # Composite action definition
+│   └── README.md                # Action documentation and examples
+├── autofix/
+│   ├── action.yml               # Composite action definition
+│   ├── autofix.sh               # Autofix commit and push script
 │   └── README.md                # Action documentation and examples
 ├── devenv.nix                   # Development environment definition
 ├── devenv.yaml                  # Devenv inputs (nixpkgs, git-hooks, bikeshed)
