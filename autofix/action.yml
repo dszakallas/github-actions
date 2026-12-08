@@ -1,0 +1,45 @@
+name: 'Autofix'
+description: 'Commit and push autofix changes to a pull request branch'
+author: 'Dávid Szakállas'
+inputs:
+  bot_name:
+    description: 'Git user.name for the autofix commit'
+    required: false
+    default: 'github-actions[bot]'
+  bot_email:
+    description: 'Git user.email for the autofix commit'
+    required: false
+    default: '41898282+github-actions[bot]@users.noreply.github.com'
+  commit_message:
+    description: 'Commit message for the autofix commit'
+    required: false
+    default: 'chore: apply autofixes'
+  label:
+    description: 'Pull request label required to apply autofixes (set to empty string to skip label check)'
+    required: false
+    default: 'autofix'
+  shell:
+    description: 'Shell command template to execute the autofix script (use {0} as script path placeholder)'
+    required: false
+    default: 'devenv shell bash -- -e {0}'
+runs:
+  using: 'composite'
+  steps:
+    - name: Apply autofixes
+      if: ${{ inputs.label == '' || contains(github.event.pull_request.labels.*.name, inputs.label) }}
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        BOT_NAME: ${{ inputs.bot_name }}
+        BOT_EMAIL: ${{ inputs.bot_email }}
+        COMMIT_MESSAGE: ${{ inputs.commit_message }}
+        HEAD_REF: ${{ github.head_ref }}
+        SHELL_CMD: ${{ inputs.shell }}
+      run: |
+        SCRIPT_PATH="${ACTION_PATH}/autofix.sh"
+        if [[ "$SHELL_CMD" == *"{0}"* ]]; then
+          CMD="${SHELL_CMD//\{0\}/\"$SCRIPT_PATH\"}"
+        else
+          CMD="$SHELL_CMD \"$SCRIPT_PATH\""
+        fi
+        eval "$CMD"
